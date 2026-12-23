@@ -22,16 +22,16 @@
 
 **这本身也是一个产品案例**：从用户痛点（面试准备靠经验、不稳定）→ 产品定位（方法论工具化）→ 最小可用版本（四个模块）→ 可验证指标（能否更快产出一份合格方案）。
 
-## 四个模块
+## 四个小项目（点开即用）
 
-| 模块 | 解决什么 | 怎么用 |
-|---|---|---|
-| **① 方案生成器** `generate` | 输入场景，自动生成定位/商业模式/冷启动/KPI/风险完整方案 + 结构自评 | 两套知识库可切换（`--kb`），无需 API key |
-| **② 增长测算网页** `calc` | 实时算 LTV/CAC、AARRR 漏斗、冷启动 ROI、盈亏平衡、ICE 实验优先级 | 单页 HTML，浏览器打开即用 |
-| **③ Obsidian 同步** `sync` | 把 Obsidian 笔记转成作品集案例并推送 GitHub | 默认本地预览，`--push` 才联网 |
-| **④ 面试辅助 Agent** `interview` | 7 类 26 题抽题、七步案例拆解框架、STAR 复盘、可选 AI 点评 | 离线可用，可选配 `OPENAI_API_KEY` |
+| # | 小项目 | 解决什么 | 怎么用 |
+|---|---|---|---|
+| ① | [方案生成器](./projects/01-方案生成器.md) `generate` | 输入场景，自动生成定位/商业模式/冷启动/KPI/风险完整方案 + 结构自评 | 两套知识库可切换（`--kb`），无需 API key |
+| ② | [增长测算网页](./projects/02-增长测算网页.md) `calc` | 实时算 LTV/CAC、AARRR 漏斗、冷启动 ROI、盈亏平衡、ICE 实验优先级 | 单页 HTML，浏览器打开即用 |
+| ③ | [Obsidian 同步](./projects/03-Obsidian同步.md) `sync` | 按板块读取笔记 → 加 frontmatter → 生成作品集索引，默认只本地预览 | 默认本地预览，`--push` 才联网 |
+| ④ | [面试辅助](./projects/04-面试辅助.md) `interview` | 7 类 26 题抽题、七步案例拆解框架、STAR 复盘、可选 AI 点评 | 离线可用，可选配 `OPENAI_API_KEY` |
 
-四个模块均配真实示例输出（见 `examples/`），并可用 `python selftest.py` 一键自检。
+每个小项目都有独立说明页（见 [`projects/`](./projects/README.md)）与真实示例输出（见 `examples/`），并可用 `python selftest.py` 一键自检。
 
 ## 快速开始
 
@@ -89,6 +89,12 @@ pm-growth-toolkit/
 │   └── interview_bank.json      # 面试题库（7 类 26 题）与拆解框架
 ├── web/
 │   └── growth-calculator.html   # ② 增长测算单页工具（5 个面板）
+├── projects/                    # 四个小项目的独立说明页（点开即用）
+│   ├── README.md
+│   ├── 01-方案生成器.md
+│   ├── 02-增长测算网页.md
+│   ├── 03-Obsidian同步.md
+│   └── 04-面试辅助.md
 ├── examples/                    # 各模块真实示例输出
 │   ├── gift-decision-sample.md
 │   ├── content-community-sample.md
