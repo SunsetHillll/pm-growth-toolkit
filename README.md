@@ -26,10 +26,12 @@
 
 | 模块 | 解决什么 | 怎么用 |
 |---|---|---|
-| **① 方案生成器** `generate` | 输入场景，自动生成定位/商业模式/冷启动/KPI/风险完整方案 | 内置方法论知识库，无需 API key |
-| **② 增长测算网页** `calc` | 实时算 LTV/CAC、AARRR 漏斗、冷启动 ROI、盈亏平衡 | 单页 HTML，浏览器打开即用 |
+| **① 方案生成器** `generate` | 输入场景，自动生成定位/商业模式/冷启动/KPI/风险完整方案 + 结构自评 | 两套知识库可切换（`--kb`），无需 API key |
+| **② 增长测算网页** `calc` | 实时算 LTV/CAC、AARRR 漏斗、冷启动 ROI、盈亏平衡、ICE 实验优先级 | 单页 HTML，浏览器打开即用 |
 | **③ Obsidian 同步** `sync` | 把 Obsidian 笔记转成作品集案例并推送 GitHub | 默认本地预览，`--push` 才联网 |
-| **④ 面试辅助 Agent** `interview` | 抽题、七步案例拆解框架、STAR 复盘、可选 AI 点评 | 离线可用，可选配 `OPENAI_API_KEY` |
+| **④ 面试辅助 Agent** `interview` | 7 类 26 题抽题、七步案例拆解框架、STAR 复盘、可选 AI 点评 | 离线可用，可选配 `OPENAI_API_KEY` |
+
+四个模块均配真实示例输出（见 `examples/`），并可用 `python selftest.py` 一键自检。
 
 ## 快速开始
 
@@ -39,11 +41,15 @@
 git clone https://github.com/SunsetHillll/pm-growth-toolkit.git
 cd pm-growth-toolkit
 
-# ① 生成一份产品/增长方案
+# ① 生成一份产品/增长方案（可切换知识库 + 结构自评）
 python cli.py generate \
   --name "送礼决策服务" --scene "高焦虑送礼" --type service \
   --audience "中小企业HR/行政,销售商务团队,见家长/探病个人" \
-  --output my-plan.md
+  --score --output my-plan.md
+# 切换到内容/出海方法论：加 --kb methodology_content.json
+
+# 一键自检四个模块
+python selftest.py
 
 # ② 打开增长测算网页
 python cli.py calc
@@ -78,14 +84,21 @@ pm-growth-toolkit/
 │   ├── obsidian_sync.py         # ③ Obsidian → 作品集同步
 │   └── interview.py             # ④ 面试辅助 Agent
 ├── kb/
-│   ├── methodology.json         # 产品/增长方法论知识库
-│   └── interview_bank.json      # 面试题库与拆解框架
+│   ├── methodology.json         # 产品/增长方法论知识库（服务型）
+│   ├── methodology_content.json # 内容/出海方法论知识库（可切换）
+│   └── interview_bank.json      # 面试题库（7 类 26 题）与拆解框架
 ├── web/
-│   └── growth-calculator.html   # ② 增长测算单页工具
-├── examples/
-│   └── gift-decision-sample.md  # 方案生成器示例输出
+│   └── growth-calculator.html   # ② 增长测算单页工具（5 个面板）
+├── examples/                    # 各模块真实示例输出
+│   ├── gift-decision-sample.md
+│   ├── content-ip-sample.md
+│   ├── sync-index-sample.md
+│   ├── framework-sample.md
+│   └── star-sample.md
 ├── docs/
-│   └── ARCHITECTURE.md          # 架构与设计说明
+│   ├── ARCHITECTURE.md          # 架构与设计说明
+│   └── CALCULATOR_FORMULAS.md   # 测算公式与业务解读
+├── selftest.py                  # 四模块一键自检
 └── README.md
 ```
 

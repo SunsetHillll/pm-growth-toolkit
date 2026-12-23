@@ -25,8 +25,9 @@ ROOT = Path(__file__).resolve().parent
 
 
 def cmd_generate(a: argparse.Namespace) -> None:
+    kb = generator.load_kb(a.kb) if a.kb else None
     text = generator.build_plan(
-        name=a.name, scene=a.scene, ptype=a.type, audience=a.audience, budget=a.budget
+        name=a.name, scene=a.scene, ptype=a.type, audience=a.audience, budget=a.budget, kb=kb
     )
     if a.output:
         out = Path(a.output).expanduser()
@@ -35,6 +36,10 @@ def cmd_generate(a: argparse.Namespace) -> None:
         print(f"已生成方案：{out}")
     else:
         print(text)
+    if a.score:
+        import json
+        report = generator.score_plan(text, kb or generator.load_kb())
+        print("\n[方案质量自评] " + json.dumps(report, ensure_ascii=False))
 
 
 def cmd_calc(a: argparse.Namespace) -> None:
@@ -82,6 +87,8 @@ def main() -> None:
     g.add_argument("--type", default="service", choices=["service", "saas", "content"], help="产品类型")
     g.add_argument("--audience", default="", help="目标人群，逗号分隔")
     g.add_argument("--budget", default="", help="预算/规模约束")
+    g.add_argument("--kb", default="", help="知识库文件名（如 methodology_content.json），默认 methodology.json")
+    g.add_argument("--score", action="store_true", help="输出方案结构完整性自评")
     g.add_argument("--output", default="", help="输出 Markdown 文件路径")
     g.set_defaults(func=cmd_generate)
 

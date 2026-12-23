@@ -84,6 +84,16 @@
       <label>售价（元/单）</label><input id="price" type="number" value="299" min="0">
       <div class="out" id="be-out"></div>
     </div>
+
+    <!-- 增长实验优先级 ICE -->
+    <div class="card">
+      <h2>增长实验优先级 · ICE 打分</h2>
+      <div class="desc">影响力 / 信心 / 易执行，各 1–10 分，决定先做哪个实验</div>
+      <label>Impact 影响力（1–10）</label><input id="ice-i" type="number" value="8" min="1" max="10">
+      <label>Confidence 信心（1–10）</label><input id="ice-c" type="number" value="7" min="1" max="10">
+      <label>Ease 易执行（1–10）</label><input id="ice-e" type="number" value="9" min="1" max="10">
+      <div class="out" id="ice-out"></div>
+    </div>
   </div>
 
   <footer>pm-growth-toolkit · 方法论固化工具 · 数据仅本地计算，不上传</footer>
@@ -144,7 +154,17 @@ function renderBE(){
     ['盈亏平衡收入', isFinite(beRev)? fmt(beRev)+'/月':'—'],
   ]);
 }
-function renderAll(){ renderUE(); renderFunnel(); renderROI(); renderBE(); }
+function renderICE(){
+  const i=Math.min(10,Math.max(1,val('ice-i'))), c=Math.min(10,Math.max(1,val('ice-c'))), e=Math.min(10,Math.max(1,val('ice-e')));
+  const score=((i+c+e)/3).toFixed(1);
+  const level=score>=7?'优先做':(score>=5?'排期中':'暂缓');
+  $('ice-out').innerHTML = rows([
+    ['ICE 平均分', `${score} / 10 <span class="tag ${score>=7?'ok':'warn'}">${level}</span>`],
+    ['影响力 / 信心 / 易执行', `${i} / ${c} / ${e}`],
+    ['建议', score>=7?'低成本高把握，先跑这个实验':(score>=5?'补齐信心或降低执行成本后再做':'先找更高杠杆的动作')],
+  ]);
+}
+function renderAll(){ renderUE(); renderFunnel(); renderROI(); renderBE(); renderICE(); }
 document.querySelectorAll('input').forEach(el => el.addEventListener('input', renderAll));
 renderAll();
 </script>

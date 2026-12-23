@@ -18,9 +18,38 @@ from typing import Any
 KB_PATH = Path(__file__).resolve().parent.parent / "kb" / "methodology.json"
 
 
-def load_kb(path: Path = KB_PATH) -> dict[str, Any]:
-    with path.open("r", encoding="utf-8") as f:
+KB_DIR = KB_PATH.parent
+
+
+def load_kb(path: Path | str = KB_PATH) -> dict[str, Any]:
+    """加载知识库；传文件名（如 methodology_content.json）时从 kb/ 目录解析。"""
+    p = Path(path)
+    if not p.is_absolute() and not p.exists():
+        p = KB_DIR / p
+    with p.open("r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def score_plan(text: str, kb: dict[str, Any]) -> dict[str, Any]:
+    """按方法论校验清单给生成方案做结构完整性自评（纯文本检查，不依赖 LLM）。"""
+    checks = [
+        ("一句话定位", "## 1. 一句话定位" in text and "**" in text),
+        ("目标客户与场景", "## 2. 目标客户与场景" in text),
+        ("产品形态矩阵", "## 3. 产品形态矩阵" in text and "|" in text),
+        ("商业模式组合", "## 4. 商业模式组合" in text),
+        ("冷启动计划", "## 5. 冷启动 90 天计划" in text),
+        ("指标体系", "## 6. 核心 KPI" in text),
+        ("风险与对策", "## 7. 风险与对策" in text),
+        ("方法论校验清单", "## 8. 方法论校验清单" in text),
+    ]
+    passed = sum(1 for _, ok in checks if ok)
+    return {
+        "score": f"{passed}/{len(checks)}",
+        "percent": round(passed / len(checks) * 100),
+        "passed": [name for name, ok in checks if ok],
+        "missing": [name for name, ok in checks if not ok],
+        "principles": len(kb.get("principles", [])),
+    }
 
 
 def _bullets(items: list[str], indent: str = "- ") -> str:
