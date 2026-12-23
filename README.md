@@ -91,7 +91,7 @@ pm-growth-toolkit/
 │   └── growth-calculator.html   # ② 增长测算单页工具（5 个面板）
 ├── examples/                    # 各模块真实示例输出
 │   ├── gift-decision-sample.md
-│   ├── content-ip-sample.md
+│   ├── content-community-sample.md
 │   ├── sync-index-sample.md
 │   ├── framework-sample.md
 │   └── star-sample.md

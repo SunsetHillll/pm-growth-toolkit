@@ -30,7 +30,7 @@ def main() -> int:
     score = generator.score_plan(plan, kb1)
     ok &= check("默认知识库生成完整方案", score["percent"] == 100, score["score"])
     ok &= check("B/C 端关键词归类", "B 端优先客户：** 中小企业HR" in plan and "C 端重点人群：** 见家长个人" in plan)
-    plan2 = generator.build_plan("手账个人 IP", "手账审美", "content", kb=kb2)
+    plan2 = generator.build_plan("AI 工具教学社群", "职场 AI 效率提升", "content", kb=kb2)
     ok &= check("--kb 切换第二套知识库", "内容 IP" in plan2 and score["percent"] == 100)
 
     print("② 增长测算网页")
