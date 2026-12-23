@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>增长测算工具箱 · PM / Growth Toolkit</title>
+<style>
+  :root { --bg:#f7f8fa; --card:#fff; --ink:#1f2329; --muted:#646a73; --line:#e5e6eb; --accent:#2563eb; --good:#d93025; --bad:#1a9c5b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Ping Fang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  .wrap { max-width:1080px; margin:0 auto; padding:32px 20px 60px; }
+  header { margin-bottom:24px; }
+  h1 { margin:0 0 6px; font-size:26px; }
+  .sub { color:var(--muted); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+  .card h2 { margin:0 0 4px; font-size:17px; }
+  .card .desc { color:var(--muted); font-size:12px; margin-bottom:16px; }
+  label { display:block; font-size:13px; margin:10px 0 4px; color:var(--muted); }
+  input[type=number] { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:15px; color:var(--ink); background:#fff; }
+  input:focus { outline:2px solid rgba(37,99,235,.25); border-color:var(--accent); }
+  .out { margin-top:16px; padding:14px; background:#f2f5ff; border-radius:8px; }
+  .out .row { display:flex; justify-content:space-between; padding:3px 0; font-size:14px; }
+  .out .row b { font-variant-numeric:tabular-nums; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; font-weight:600; }
+  .tag.ok { background:#e8f7ee; color:var(--bad); }
+  .tag.warn { background:#fdecea; color:var(--good); }
+  .bar { height:14px; background:#eef0f3; border-radius:99px; overflow:hidden; margin:8px 0; display:flex; }
+  .bar > span { display:block; height:100%; }
+  .legend { display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--muted); }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:-1px; }
+  footer { margin-top:28px; color:var(--muted); font-size:12px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>增长测算工具箱</h1>
+    <div class="sub">零依赖 · 打开即用 · 把增长指标变成可交互的决策依据</div>
+  </header>
+
+  <div class="grid">
+    <!-- 单位经济模型 -->
+    <div class="card">
+      <h2>单位经济模型 · LTV / CAC</h2>
+      <div class="desc">判断一个客户是否值得获取，以及多久回本</div>
+      <label>客单价 ARPU（元）</label><input id="arpu" type="number" value="299" min="0">
+      <label>毛利率（%）</label><input id="gmargin" type="number" value="60" min="0" max="100">
+      <label>平均复购次数 / 生命周期</label><input id="freq" type="number" value="3" min="1" step="0.1">
+      <label>获客成本 CAC（元）</label><input id="cac" type="number" value="120" min="0">
+      <label>月留存/复购周期（月）</label><input id="cycle" type="number" value="2" min="1">
+      <div class="out" id="ue-out"></div>
+    </div>
+
+    <!-- AARRR 漏斗 -->
+    <div class="card">
+      <h2>AARRR 增长漏斗</h2>
+      <div class="desc">从获客到推荐的逐级转化与流失定位</div>
+      <label>获取 Acquisition（人）</label><input id="a" type="number" value="10000" min="0">
+      <label>激活 Activation（人）</label><input id="r" type="number" value="6000" min="0">
+      <label>留存 Retention（人）</label><input id="rr" type="number" value="3000" min="0">
+      <label>收入 Revenue（付费人）</label><input id="rv" type="number" value="600" min="0">
+      <label>推荐 Referral（人）</label><input id="rf" type="number" value="180" min="0">
+      <div class="out" id="funnel-out"></div>
+    </div>
+
+    <!-- 冷启动 ROI -->
+    <div class="card">
+      <h2>冷启动 90 天 ROI 测算</h2>
+      <div class="desc">验证「先 B 端现金流」是否跑得通</div>
+      <label>试点项目数</label><input id="pilot" type="number" value="2" min="0">
+      <label>单项目服务费（元）</label><input id="fee" type="number" value="8000" min="0">
+      <label>单项目交付成本（元）</label><input id="cost" type="number" value="3000" min="0">
+      <label>固定投入（工具/内容/获客，元）</label><input id="fixed" type="number" value="6000" min="0">
+      <div class="out" id="roi-out"></div>
+    </div>
+
+    <!-- 定价 / 盈亏平衡 -->
+    <div class="card">
+      <h2>定价与盈亏平衡</h2>
+      <div class="desc">倒推需要卖出多少单才能覆盖成本</div>
+      <label>固定成本（元/月）</label><input id="fcost" type="number" value="20000" min="0">
+      <label>单位变动成本（元/单）</label><input id="vcost" type="number" value="80" min="0">
+      <label>售价（元/单）</label><input id="price" type="number" value="299" min="0">
+      <div class="out" id="be-out"></div>
+    </div>
+  </div>
+
+  <footer>pm-growth-toolkit · 方法论固化工具 · 数据仅本地计算，不上传</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const val = id => Math.max(0, Number($(id).value) || 0);
+const fmt = n => '¥' + n.toLocaleString('zh-CN', {maximumFractionDigits:0});
+const pct = n => (n*100).toFixed(1) + '%';
+const rows = arr => arr.map(([k,v]) => `<div class="row"><span>${k}</span><b>${v}</b></div>`).join('');
+
+function renderUE(){
+  const arpu=val('arpu'), gm=val('gmargin')/100, freq=val('freq'), cac=val('cac'), cycle=val('cycle');
+  const ltv = arpu*gm*freq;
+  const ratio = cac>0 ? ltv/cac : Infinity;
+  const payback = (arpu*gm)>0 ? cac/(arpu*gm)*cycle : Infinity;
+  const ok = ratio>=3;
+  $('ue-out').innerHTML = rows([
+    ['单客毛利 LTV', fmt(ltv)],
+    ['LTV / CAC', (isFinite(ratio)?ratio.toFixed(2):'∞') + ` <span class="tag ${ok?'ok':'warn'}">${ok?'健康 ≥3':'偏低 <3'}</span>`],
+    ['回本周期', isFinite(payback)?payback.toFixed(1)+' 个月':'无法回本'],
+  ]);
+}
+function renderFunnel(){
+  const steps=[['获取',val('a')],['激活',val('r')],['留存',val('rr')],['收入',val('rv')],['推荐',val('rf')]];
+  const max=Math.max(1,steps[0][1]);
+  const colors=['#2563eb','#3b82f6','#60a5fa','#93c5fd','#bfdbfe'];
+  let html='<div class="bar">';
+  steps.forEach((s,i)=>{ html += `<span style="width:${(s[1]/max*100).toFixed(1)}%;background:${colors[i]}"></span>`; });
+  html+='</div>';
+  let out='';
+  steps.forEach((s,i)=>{
+    const conv = i===0 ? '—' : (steps[i-1][1]>0 ? pct(s[1]/steps[i-1][1]) : '0%');
+    out += `<div class="row"><span>${s[0]} · ${s[1].toLocaleString()}</span><b>转化 ${conv}</b></div>`;
+  });
+  const total = steps[0][1]>0 ? pct(steps[4][1]/steps[0][1]) : '0%';
+  out += `<div class="row"><span>获取 → 推荐总转化</span><b>${total}</b></div>`;
+  $('funnel-out').innerHTML = html + out;
+}
+function renderROI(){
+  const rev = val('pilot')*val('fee'), cost = val('pilot')*val('cost')+val('fixed');
+  const profit = rev-cost, roi = cost>0 ? profit/cost : 0;
+  $('roi-out').innerHTML = rows([
+    ['90 天收入', fmt(rev)],
+    ['90 天总成本', fmt(cost)],
+    ['净现金流', `<span style="color:${profit>=0?'var(--bad)':'var(--good)'}">${fmt(profit)}</span>`],
+    ['ROI', `<span class="tag ${roi>=0?'ok':'warn'}">${(roi*100).toFixed(0)}%</span>`],
+  ]);
+}
+function renderBE(){
+  const fcost=val('fcost'), vcost=val('vcost'), price=val('price');
+  const cm = price-vcost;
+  const be = cm>0 ? Math.ceil(fcost/cm) : Infinity;
+  const beRev = isFinite(be)? be*price : Infinity;
+  $('be-out').innerHTML = rows([
+    ['单位贡献毛利', `<span style="color:${cm>0?'var(--bad)':'var(--good)'}">${fmt(cm)}</span>`],
+    ['盈亏平衡销量', isFinite(be)? be+' 单/月':'无法覆盖'],
+    ['盈亏平衡收入', isFinite(beRev)? fmt(beRev)+'/月':'—'],
+  ]);
+}
+function renderAll(){ renderUE(); renderFunnel(); renderROI(); renderBE(); }
+document.querySelectorAll('input').forEach(el => el.addEventListener('input', renderAll));
+renderAll();
+</script>
+</body>
+</html>
